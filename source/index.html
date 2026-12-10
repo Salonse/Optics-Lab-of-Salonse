@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>光的实验室 · 光学现象的可视化与交互仿真</title>
+<meta name="description" content="以浏览器实时计算的交互式光学仿真：双缝干涉、牛顿环、单缝/圆孔/光栅衍射、马吕斯定律、偏振、波前传播、薄膜干涉、棱镜色散。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="errbox" style="display:none;position:fixed;left:8px;bottom:8px;z-index:999;background:#3a0d0d;color:#ff9a9a;font:12px/1.6 monospace;padding:10px;border-radius:8px;max-width:70%;white-space:pre-wrap"></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top">
+    <span class="brand-dot"></span>
+    <span class="brand-name">光的实验室</span>
+    <span class="brand-sub">Light Lab</span>
+  </a>
+  <nav class="nav-links">
+    <a href="#about">关于作品</a>
+    <a href="#modules">现象实验室</a>
+    <a href="#ai">AI 协作</a>
+    <a href="#footer">关于作者</a>
+  </nav>
+  <div class="nav-hint">全部实时计算 · 可交互</div>
+</header>
+
+<!-- ============================ HERO ============================ -->
+<section class="hero" id="top">
+  <canvas class="hero-canvas" id="heroCanvas"></canvas>
+  <div class="hero-inner">
+    <div class="hero-badge">AI · 物理 · 交互可视化</div>
+    <h1 class="hero-title">把光<br><em>算</em>给你看</h1>
+    <p class="hero-sub">
+      十个经典光学现象，全部在浏览器里用<span class="kw">麦克斯韦与惠更斯以来的公式</span>逐像素实时计算。
+      拖动滑块，光路、条纹、颜色随之改变——这不是录好的动画，是当场算出来的物理。
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#modules">开始探索 ↓</a>
+      <a class="btn btn-ghost" href="#about">这件作品怎么来的</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b id="statModules">10</b><span>个现象模块</span></div>
+      <div class="stat"><b>0</b><span>行服务器代码</span></div>
+      <div class="stat"><b id="statParams">∞</b><span>组可调参数</span></div>
+      <div class="stat"><b>60<span>fps</span></b><span>实时刷新</span></div>
+    </div>
+  </div>
+  <div class="hero-scroll">滚动探索</div>
+</section>
+
+<!-- ============================ ABOUT ============================ -->
+<section class="about" id="about">
+  <div class="section-head">
+    <span class="section-kicker">关于作品 · About</span>
+    <h2>从「一条公式」到「一个可把玩的实验室」</h2>
+    <p>物理学里最优雅的公式，常常只活在线性的课本排版里。这个作品把它们还原成<span class="kw">光</span>本身：</p>
+  </div>
+  <div class="about-grid">
+    <div class="card">
+      <div class="card-icon">∑</div>
+      <h3>公式 → 像素</h3>
+      <p>干涉的光强 <var>I = 4I<sub>0</sub>cos²(πd sinθ/λ)</var>、衍射的 <var>sinc²α</var>、艾里斑的贝塞尔函数 <var>J<sub>1</sub>(x)/x</var>……每个模块的渲染内核就是教材里的那条式子，一行不差。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⇄</div>
+      <h3>参数 → 滑块</h3>
+      <p>波长、缝宽、缝距、曲率半径、光栅常数、膜厚、折射率……把公式里每个量都做成滑块。动一下，物理结果当场重算。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">✦</div>
+      <h3>结果 → 直觉</h3>
+      <p>条纹间距为什么正比于波长？为什么缝越窄衍射越明显？为什么 k = 2, 4, 6… 级会「缺级」？看得见的变化，才是记得住的规律。</p>
+    </div>
+  </div>
+  <div class="about-note">
+    <span class="note-dot"></span>
+    全部图像由浏览器内嵌的 JavaScript 物理引擎逐像素生成，无图片素材、无后端、无第三方库，单文件即可离线运行。
+  </div>
+</section>
+
+<!-- ============================ MODULES ============================ -->
+<section class="modules" id="modules">
+  <div class="section-head">
+    <span class="section-kicker">现象实验室 · Lab</span>
+    <h2>十个现象，十种「看得见」的方式</h2>
+    <p>每个模块左侧是实时渲染的画布，右侧是参数面板。拖动滑块、切换视角，或点击「导出图片」保存当前结果。</p>
+  </div>
+  <div class="module-list" id="moduleList"></div>
+</section>
+
+<!-- ============================ AI ============================ -->
+<section class="ai" id="ai">
+  <div class="section-head">
+    <span class="section-kicker">AI 协作 · How it was made</span>
+    <h2>这件作品，是人 + AI 一起写的</h2>
+    <p>从「想做一个光学大作业」到「能提交的交互网页」，AI 参与了几乎每一步——但物理和审美，始终由人把关。</p>
+  </div>
+  <div class="ai-steps">
+    <div class="ai-step">
+      <div class="ai-step-n">01</div>
+      <h3>选题与建模</h3>
+      <p>把教材里的干涉、衍射、偏振公式逐个整理成可计算的函数，并校验数值——AI 负责把公式「翻译」成代码，人来验证条纹间距、中央明纹宽度是否与理论一致。</p>
+    </div>
+    <div class="ai-step">
+      <div class="ai-step-n">02</div>
+      <h3>原型与工程</h3>
+      <p>AI 产出 Canvas 渲染引擎、逐帧动画、光谱配色与响应式布局的初版；人反复测试性能，把「能跑」优化到「60fps 丝滑」。</p>
+    </div>
+    <div class="ai-step">
+      <div class="ai-step-n">03</div>
+      <h3>迭代与审美</h3>
+      <p>截图比对、逐页调整暗色主题与渐变、给滑块加上光谱色、让每个现象都有「一眼看懂」的阅读体验——这一轮，人在审美上做最终裁决。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ FOOTER ============================ -->
+<footer class="footer" id="footer">
+  <div class="footer-left">
+    <div class="brand"><span class="brand-dot"></span><span class="brand-name">光的实验室</span></div>
+    <p>光学现象的模拟与仿真 · 课程大作业 / AI 应用展示作品</p>
+  </div>
+  <div class="footer-right">
+    <div>作者：Salonse</div>
+    <div>日期：2026 年 12 月</div>
+  </div>
+</footer>
+
+<script>
+  // 截图模式：固定 hero 高度，便于整页截图
+  if (location.search.indexOf("shot") >= 0) document.body.classList.add("shot");
+</script>
+<script src="app.js"></script>
+<script src="modules.js"></script>
+<script src="modules2.js"></script>
+<script src="modules3.js"></script>
+</body>
+</html>
